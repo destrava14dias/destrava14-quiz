@@ -1,0 +1,701 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>DESTRAVA 14 — Diagnóstico da Trava Insulínica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=Fraunces:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:'DM Sans',system-ui,sans-serif;background:#fff;color:#1a1a1a;-webkit-font-smoothing:antialiased}
+
+:root{
+  --verde:#1B3828;
+  --verde-suave:#2D5A40;
+  --ouro:#C17E3A;
+  --ouro-claro:#F5E6D3;
+  --cinza-f:#F5F3EF;
+  --borda:#E0DDD6;
+  --texto:#1a1a1a;
+  --texto-2:#5a5a5a;
+}
+
+.quiz-shell{display:flex;flex-direction:column;min-height:100svh;max-width:468px;margin:0 auto;padding:0 16px}
+
+/* top bar */
+.top-bar{position:sticky;top:0;z-index:100;background:#fff;padding:16px 0 12px;display:grid;grid-template-columns:32px 1fr 32px;align-items:center;gap:8px}
+.back-btn{background:none;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;width:32px;height:32px;color:var(--texto);opacity:.4;transition:opacity .15s}
+.back-btn:hover{opacity:1}
+.progress-track{height:5px;background:#ede8e0;border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;background:var(--ouro);border-radius:99px;transition:width .5s cubic-bezier(.4,0,.2,1);width:0%}
+
+.screen{display:none;flex-direction:column;flex:1;padding:20px 0 40px}
+.screen.active{display:flex}
+
+/* intro */
+.intro-img{width:100%;border-radius:16px;overflow:hidden;margin:14px 0;aspect-ratio:4/3;background:var(--cinza-f)}
+.intro-img img{width:100%;height:100%;object-fit:cover;display:block}
+.intro-img-fallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:3rem;background:var(--cinza-f)}
+.intro-eyebrow{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ouro);text-align:center;margin-bottom:10px}
+.intro-title{font-family:'Fraunces',Georgia,serif;font-size:26px;font-weight:900;line-height:1.2;text-align:center;margin-bottom:8px;color:var(--verde)}
+.intro-sub{font-size:14px;color:var(--texto-2);text-align:center;margin-bottom:16px;line-height:1.55}
+.intro-proof-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.intro-proof-badge{display:flex;align-items:center;gap:5px;background:var(--cinza-f);border:1px solid var(--borda);border-radius:99px;padding:5px 11px;font-size:12px;font-weight:600;color:#374151}
+
+/* pergunta */
+.q-wrap{flex:1;display:flex;flex-direction:column;justify-content:center;padding-top:24px}
+.q-title{font-family:'Fraunces',Georgia,serif;font-size:22px;font-weight:900;line-height:1.3;text-align:center;margin-bottom:8px;color:var(--verde)}
+.q-hint{font-size:13px;color:var(--texto-2);text-align:center;font-style:italic;margin-bottom:24px;line-height:1.5}
+
+.options{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid var(--borda);border-radius:12px;padding:14px;cursor:pointer;text-align:left;width:100%;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;color:var(--texto);transition:border-color .15s,background .15s,transform .1s;min-height:54px}
+.opt:hover{border-color:var(--verde)}
+.opt.selected{border-color:var(--verde);background:var(--verde);color:#fff}
+.opt.selected .opt-letter{background:rgba(255,255,255,.15);color:#fff}
+.opt.selected .opt-check{background:var(--ouro);border-color:var(--ouro)}
+.opt.selected .opt-check::after{opacity:1}
+.opt-letter{flex-shrink:0;width:26px;height:26px;border-radius:6px;background:var(--cinza-f);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--texto-2)}
+.opt-emoji{font-size:22px;flex-shrink:0;line-height:1}
+.opt-check{flex-shrink:0;width:20px;height:20px;border-radius:5px;border:1.5px solid var(--borda);background:#fff;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.opt-check::after{content:'✓';font-size:12px;font-weight:800;color:#fff;opacity:0;transition:opacity .15s}
+.opts-multi .opt{background:var(--cinza-f)}
+.opts-multi .opt.selected{background:var(--verde)}
+
+.btn-continue{margin-top:20px;width:100%;padding:16px;background:var(--ouro);color:#fff;border:none;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:800;cursor:pointer;letter-spacing:.02em;transition:background .15s,transform .1s}
+.btn-continue:hover{background:#a86b2c}
+.btn-continue:active{transform:scale(.99)}
+.btn-continue:disabled{background:#c4bdb4;cursor:not-allowed}
+
+.name-field{border:1.5px solid var(--borda);border-radius:12px;padding:14px 16px;font-family:'DM Sans',sans-serif;font-size:16px;color:var(--texto);width:100%;outline:none;margin-bottom:12px;transition:border-color .15s}
+.name-field:focus{border-color:var(--verde)}
+
+/* ══ TELAS INTERMEDIÁRIAS (escada emocional) ════════════════════ */
+.interlude-tag{display:inline-block;background:var(--ouro-claro);border:1px solid #e8c99a;border-radius:99px;padding:5px 14px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ouro);margin-bottom:10px;align-self:center}
+.interlude-title{font-family:'Fraunces',Georgia,serif;font-size:24px;font-weight:900;line-height:1.2;text-align:center;color:var(--verde);margin-bottom:8px}
+.interlude-title .text-ouro{color:var(--ouro)}
+.interlude-sub{font-size:13px;line-height:1.55;color:var(--texto-2);text-align:center;margin-bottom:10px}
+.interlude-img{width:calc(100% + 32px);margin-left:-16px;overflow:hidden;margin-top:10px;margin-bottom:0;background:var(--cinza-f)}
+.interlude-img img{width:100%;display:block}
+.interlude-caption{font-size:13px;line-height:1.55;color:var(--texto-2);text-align:center;margin:10px 0 16px;font-style:italic;padding:0 4px}
+
+/* Transformações — 4 faixas */
+.transf-strips{display:flex;flex-direction:column;gap:3px;width:calc(100% + 32px);margin-left:-16px;margin-top:10px;margin-bottom:0}
+.transf-strip{width:100%;overflow:hidden}
+.transf-strip img{width:100%;display:block}
+
+/* pílulas de resultados */
+.result-pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 16px}
+.result-pill{background:var(--verde);color:#fff;border-radius:99px;padding:7px 16px;font-size:16px;font-weight:900;font-family:'Fraunces',Georgia,serif;letter-spacing:.02em}
+
+/* loading */
+.diag-screen{display:none;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:40px 0;text-align:center}
+.diag-screen.active{display:flex}
+.diag-ring{width:72px;height:72px;border-radius:50%;border:3px solid var(--borda);border-top-color:var(--ouro);animation:spin .8s linear infinite;margin-bottom:24px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.diag-title{font-family:'Fraunces',Georgia,serif;font-size:18px;font-weight:700;margin-bottom:8px;color:var(--verde)}
+.diag-list{display:flex;flex-direction:column;gap:10px;text-align:left;margin-top:20px;width:100%}
+.diag-item{font-size:14px;color:#b0a898;padding-left:28px;position:relative;transition:color .3s}
+.diag-item::before{content:'○';position:absolute;left:0;color:#d4cfc8;transition:all .3s}
+.diag-item.done{color:var(--texto)}
+.diag-item.done::before{content:'✓';color:var(--ouro)}
+
+/* ══ RELATÓRIO ══════════════════════════════════════════════════ */
+.rep-badge{display:inline-flex;align-items:center;gap:6px;align-self:center;background:var(--ouro-claro);border-radius:99px;padding:6px 14px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ouro);margin-bottom:14px}
+.rep-eyebrow{font-size:13px;font-weight:600;color:var(--texto-2);text-align:center;margin-bottom:4px}
+.rep-titulo{font-family:'Fraunces',Georgia,serif;font-size:26px;font-weight:900;text-align:center;line-height:1.2;margin-bottom:10px;color:var(--verde)}
+.rep-resumo{font-size:15px;line-height:1.65;text-align:center;color:#374151;margin-bottom:24px}
+
+/* medidor */
+.gauge{border:1.5px solid var(--borda);border-radius:14px;padding:16px;margin-bottom:24px}
+.gauge-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.gauge-lab{font-size:12px;font-weight:700;color:var(--texto-2);text-transform:uppercase;letter-spacing:.05em}
+.gauge-val{font-size:13px;font-weight:800}
+.gauge-track{height:10px;background:var(--cinza-f);border-radius:99px;overflow:hidden;margin-bottom:10px}
+.gauge-fill{height:100%;border-radius:99px;width:0;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+.gauge-txt{font-size:13px;line-height:1.55;color:#374151}
+
+/* seções */
+.rep-sec{margin-bottom:26px}
+.rep-sec-t{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#a09890;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--cinza-f)}
+.rep-p{font-size:15px;line-height:1.65;color:#1f2937;margin-bottom:12px}
+.rep-p strong{font-weight:700;color:var(--verde)}
+
+/* espelho */
+.mirror{display:flex;flex-direction:column;gap:10px}
+.mirror-item{background:var(--cinza-f);border-left:3px solid var(--ouro);border-radius:0 10px 10px 0;padding:11px 14px}
+.mirror-q{font-size:11px;color:#9ca3af;margin-bottom:3px;line-height:1.35}
+.mirror-a{font-size:14px;font-weight:700;color:var(--verde);line-height:1.4}
+
+/* gatilhos */
+.gatilho-list{display:flex;flex-direction:column;gap:8px}
+.gatilho-item{display:flex;gap:9px;align-items:flex-start;font-size:14px;line-height:1.5;color:#1f2937}
+.gatilho-item::before{content:'⚠️';flex-shrink:0;font-size:14px;margin-top:1px}
+
+/* verdade central */
+.truth{background:var(--verde);color:#fff;border-radius:14px;padding:20px;margin-bottom:26px}
+.truth-t{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:8px}
+.truth p{font-size:15px;line-height:1.65}
+
+/* falhou */
+.falhou{background:var(--ouro-claro);border:1px solid #e8c99a;border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.falhou strong{font-size:14px;font-weight:800;color:var(--verde);display:block;margin-bottom:6px}
+.falhou p{font-size:13px;line-height:1.55;color:#5a3a1a}
+
+/* prova social no relatório */
+.rep-social-proof{margin-bottom:26px}
+.rep-social-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.rep-social-pill{background:var(--verde);color:#fff;border-radius:99px;padding:5px 13px;font-size:14px;font-weight:800;font-family:'Fraunces',Georgia,serif}
+.rep-social-depo{font-size:14px;line-height:1.65;color:#1f2937;font-style:italic;background:var(--cinza-f);border-left:3px solid var(--ouro);border-radius:0 10px 10px 0;padding:11px 14px}
+
+/* ══ BLOCO DE CONVERSÃO ════════════════════════════════════════ */
+.conv-block{margin-top:8px;margin-bottom:32px}
+.conv-divisor{height:1px;background:linear-gradient(to right,transparent,var(--borda),transparent);margin:32px 0 28px}
+.conv-pretitulo{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ouro);text-align:center;margin-bottom:10px}
+.conv-h2{font-family:'Fraunces',Georgia,serif;font-size:22px;font-weight:900;line-height:1.3;text-align:center;color:var(--verde);margin-bottom:14px}
+.conv-desc{font-size:15px;line-height:1.65;color:#374151;margin-bottom:22px}
+.conv-items{display:flex;flex-direction:column;gap:11px;margin-bottom:28px}
+.conv-item{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.5;color:#1f2937}
+.conv-check{flex-shrink:0;width:20px;height:20px;border-radius:50%;background:var(--verde);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
+
+/* preço */
+.conv-price-block{text-align:center;margin-bottom:22px;padding:20px 16px;background:var(--ouro-claro);border:1.5px solid #e8c99a;border-radius:16px}
+.conv-price-label{font-size:12px;font-weight:700;color:var(--ouro);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.conv-price-val{font-family:'Fraunces',Georgia,serif;font-size:42px;font-weight:900;color:var(--verde);line-height:1;margin-bottom:4px}
+.conv-price-note{font-size:12px;color:#a86b2c;font-weight:600}
+
+/* botão */
+.btn-comprar{display:block;width:100%;padding:19px 24px;background:var(--verde);color:#fff;border:none;border-radius:14px;font-family:'DM Sans',sans-serif;font-size:16px;font-weight:900;letter-spacing:.03em;cursor:pointer;text-decoration:none;text-align:center;animation:pulse-btn 2.4s ease-in-out infinite;transition:transform .1s,background .15s;margin-bottom:16px}
+.btn-comprar:hover{background:var(--verde-suave);transform:translateY(-1px)}
+.btn-comprar:active{transform:scale(.98)}
+@keyframes pulse-btn{
+  0%,100%{box-shadow:0 6px 24px rgba(27,56,40,.3)}
+  50%{box-shadow:0 8px 32px rgba(27,56,40,.5)}
+}
+
+/* trust */
+.conv-trust{display:flex;gap:10px;justify-content:center;margin-bottom:14px;flex-wrap:wrap}
+.trust-badge{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#374151;background:var(--cinza-f);border:1px solid var(--borda);border-radius:99px;padding:6px 12px}
+.conv-garantia{font-size:12px;line-height:1.6;color:var(--texto-2);text-align:center;padding:0 8px}
+
+/* btn start */
+.btn-start{display:block;width:100%;padding:19px 24px;background:var(--verde);color:#fff;border:none;border-radius:14px;font-family:'DM Sans',sans-serif;font-size:16px;font-weight:900;letter-spacing:.03em;cursor:pointer;text-align:center;box-shadow:0 6px 24px rgba(27,56,40,.3);transition:transform .1s,background .15s;margin-bottom:0}
+.btn-start:hover{background:var(--verde-suave);transform:translateY(-1px)}
+
+/* footer */
+.quiz-footer{padding:20px 0 28px;text-align:center;border-top:1px solid var(--cinza-f);margin-top:auto}
+.legal{font-size:10px;line-height:1.6;color:#b0a898;text-align:left;max-width:448px;margin:0 auto}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.screen.active,.diag-screen.active{animation:fadeUp .3s ease}
+
+/* ══ CARROSSEL ════════════════════════════════════════════════ */
+.carousel{width:100vw;position:relative;left:50%;transform:translateX(-50%);margin-top:10px;margin-bottom:0;overflow:hidden;user-select:none}
+.carousel-track{display:flex;transition:transform .4s cubic-bezier(.4,0,.2,1);will-change:transform}
+.carousel-slide{flex:0 0 100%;width:100%}
+.carousel-slide img{width:100%;display:block}
+.carousel-dots{display:flex;justify-content:center;gap:8px;padding:10px 0 4px}
+.carousel-dot{width:8px;height:8px;border-radius:50%;border:none;background:var(--borda);cursor:pointer;padding:0;transition:background .2s,transform .2s}
+.carousel-dot.active{background:var(--ouro);transform:scale(1.25)}
+</style>
+</head>
+<body>
+
+<div class="quiz-shell">
+
+  <div class="top-bar" id="top-bar">
+    <button class="back-btn" id="back-btn" aria-label="Voltar" style="visibility:hidden">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    <div></div>
+  </div>
+
+  <!-- ══ INTRO ══════════════════════════════════════════════════ -->
+  <div class="screen active" id="screen-intro">
+    <p class="intro-eyebrow">Diagnóstico gratuito · 3 minutos</p>
+    <h1 class="intro-title">Descubra se a Trava Insulínica está bloqueando o seu metabolismo</h1>
+    <p class="intro-sub">Você come bem, já tentou de tudo. O corpo não responde. Há uma razão fisiológica para isso. Responda 7 perguntas e descubra qual é.</p>
+    <div class="intro-img">
+      <img src="../produto/Imagens/Woman_holding_açaí_bowl_202608302117.jpeg" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+      <div class="intro-img-fallback" style="display:none">🔓</div>
+    </div>
+    <button class="btn-start" id="btn-start">COMEÇAR MEU DIAGNÓSTICO →</button>
+    <div class="intro-proof-row">
+      <span class="intro-proof-badge">⚡ 6.200 mulheres diagnosticadas</span>
+      <span class="intro-proof-badge">🔒 100% gratuito</span>
+    </div>
+  </div>
+
+  <!-- ══ NOME ════════════════════════════════════════════════════ -->
+  <div class="screen" id="screen-name">
+    <div class="q-wrap">
+      <h2 class="q-title">Antes de começar, qual é o seu primeiro nome?</h2>
+      <p class="q-hint">Seu diagnóstico será escrito especificamente para você</p>
+      <input type="text" class="name-field" id="name-input" placeholder="Digite seu primeiro nome" autocomplete="given-name"/>
+      <button class="btn-continue" id="btn-name-continue">Continuar →</button>
+    </div>
+  </div>
+
+  <!-- ══ PERGUNTA (tela compartilhada) ══════════════════════════ -->
+  <div class="screen" id="screen-q">
+    <div class="q-wrap">
+      <h2 class="q-title" id="q-title"></h2>
+      <p class="q-hint" id="q-hint" style="display:none"></p>
+      <div class="options" id="q-options"></div>
+      <button class="btn-continue" id="btn-multi" style="display:none" disabled>Continuar →</button>
+    </div>
+  </div>
+
+  <!-- ══ TELA EMOCIONAL 1 — TRANSFORMAÇÕES ══════════════════════ -->
+  <!-- Aparece depois da q3 (o que tentou) — gatilho: ESPERANÇA -->
+  <div class="screen" id="screen-transf">
+    <span class="interlude-tag">Você não está sozinha</span>
+    <h2 class="interlude-title">Você não falhou.<br>O método estava<br><span class="text-ouro">incompleto.</span></h2>
+    <p class="interlude-sub">Cada estratégia que você tentou era real. Só não alcançava o lugar certo.</p>
+    <div class="transf-strips">
+      <div class="transf-strip"><img src="../produto/Transformações 1.png" alt="Transformação 1"/></div>
+      <div class="transf-strip"><img src="../produto/Transformações 2.png" alt="Transformação 2"/></div>
+      <div class="transf-strip"><img src="../produto/Transformações 3.png" alt="Transformação 3"/></div>
+      <div class="transf-strip"><img src="../produto/Transformações 4.png" alt="Transformação 4"/></div>
+    </div>
+    <p class="interlude-caption">Essas mulheres passaram pelo mesmo ciclo de tentativas. O que mudou foi entender o mecanismo certo e agir nele.</p>
+    <button class="btn-continue" id="btn-transf">Entender o que estava faltando →</button>
+  </div>
+
+  <!-- ══ TELA EMOCIONAL 2 — DEPOIMENTOS ═════════════════════════ -->
+  <!-- Aparece depois da q5 (o que acontece) — gatilho: PROVA + DESEJO -->
+  <div class="screen" id="screen-depoi">
+    <span class="interlude-tag">Resultados reais · 14 dias</span>
+    <h2 class="interlude-title">O mesmo padrão que o seu.<br><span class="text-ouro">14 dias depois.</span></h2>
+    <div class="result-pills">
+      <span class="result-pill">−5,1kg</span>
+      <span class="result-pill">−6,4kg</span>
+      <span class="result-pill">−4,7kg</span>
+      <span class="result-pill">−6,2kg</span>
+      <span class="result-pill">−3,9kg</span>
+      <span class="result-pill">−4,5kg</span>
+    </div>
+    <div class="carousel" id="carousel-depoi">
+      <div class="carousel-track" id="carousel-track">
+        <div class="carousel-slide"><img src="../produto/Depoimentos 1.png" alt="Depoimentos linha 1"/></div>
+        <div class="carousel-slide"><img src="../produto/Depoimentos 2.png" alt="Depoimentos linha 2"/></div>
+        <div class="carousel-slide"><img src="../produto/Depoimentos 3.png" alt="Depoimentos linha 3"/></div>
+      </div>
+      <div class="carousel-dots" id="carousel-dots">
+        <button class="carousel-dot active" data-idx="0" aria-label="Slide 1"></button>
+        <button class="carousel-dot" data-idx="1" aria-label="Slide 2"></button>
+        <button class="carousel-dot" data-idx="2" aria-label="Slide 3"></button>
+      </div>
+    </div>
+    <p class="interlude-caption">Nenhuma cortou açaí, pão ou fruta. Mudaram apenas a sequência em que os alimentos chegam no corpo.</p>
+    <button class="btn-continue" id="btn-depoi">Quero entender por quê →</button>
+  </div>
+
+  <!-- ══ LOADING ═════════════════════════════════════════════════ -->
+  <div class="diag-screen" id="screen-diag">
+    <div class="diag-ring"></div>
+    <p class="diag-title" id="diag-greeting">Analisando suas respostas...</p>
+    <p style="font-size:14px;color:var(--texto-2)">Montando seu diagnóstico personalizado</p>
+    <div class="diag-list">
+      <p class="diag-item" data-delay="0">Mapeando seu padrão glicêmico diário</p>
+      <p class="diag-item" data-delay="1000">Identificando gatilhos insulínicos ativos</p>
+      <p class="diag-item" data-delay="2100">Cruzando com histórico de tentativas</p>
+      <p class="diag-item" data-delay="3200">Calculando nível da Trava Insulínica</p>
+      <p class="diag-item" data-delay="4200">Diagnóstico pronto</p>
+    </div>
+  </div>
+
+  <!-- ══ RELATÓRIO ═══════════════════════════════════════════════ -->
+  <div class="screen" id="screen-report">
+    <div id="report-body"></div>
+  </div>
+
+  <div class="quiz-footer">
+    <p class="legal">ESTE SITE NÃO É do FACEBOOK: Este site não faz parte do site do Facebook ou do Facebook Inc. Além disso, este site NÃO é endossado pelo Facebook de nenhuma maneira. FACEBOOK é uma marca comercial independente da FACEBOOK, Inc.</p>
+    <p style="margin-top:12px;font-size:11px;color:#b0a898">© 2026 DESTRAVA 14</p>
+  </div>
+</div>
+
+<script src="motor-destrava.js"></script>
+<script>
+(function(){
+'use strict';
+const M = window.MotorDestrava;
+
+let estado = M.criarEstado();
+let idx = 0;
+let historico = [];
+let telaAtual = 'screen-intro';
+const TOTAL = M.totalPerguntas();
+
+/* Posições das telas emocionais intermediárias.
+   POS_TRANSF = 3 → aparece depois da 3ª pergunta respondida (q3 tentativas).
+   POS_DEPOI  = 5 → aparece depois da 5ª pergunta respondida (q5 o que acontece). */
+const POS_TRANSF = 3;
+const POS_DEPOI  = 5;
+
+const $ = id => document.getElementById(id);
+const progressFill = $('progress-fill'), backBtn = $('back-btn'), topBar = $('top-bar');
+
+function mostrar(tela){
+  const cur = $(telaAtual); if(cur) cur.classList.remove('active');
+  const nxt = $(tela); if(nxt) nxt.classList.add('active');
+  telaAtual = tela;
+  atualizarBarra(); atualizarVoltar(); window.scrollTo(0,0);
+}
+
+function atualizarBarra(){
+  let pct = 0;
+  if(telaAtual === 'screen-intro') pct = 0;
+  else if(telaAtual === 'screen-name') pct = 4;
+  else if(telaAtual === 'screen-q') pct = 4 + (idx / TOTAL) * 90;
+  else if(telaAtual === 'screen-transf') pct = 4 + (POS_TRANSF / TOTAL) * 90;
+  else if(telaAtual === 'screen-depoi') pct = 4 + (POS_DEPOI / TOTAL) * 90;
+  else pct = 100;
+  progressFill.style.width = pct + '%';
+}
+
+function atualizarVoltar(){
+  const esconder = ['screen-intro','screen-report','screen-diag'];
+  backBtn.style.visibility = esconder.includes(telaAtual) ? 'hidden' : 'visible';
+  topBar.style.display = telaAtual === 'screen-report' ? 'none' : '';
+}
+
+function snap(){ return JSON.parse(JSON.stringify({respostas:estado.respostas, gatilhos:estado.gatilhos, tentativas:estado.tentativas})); }
+function restaurar(s){ estado.respostas = s.respostas; estado.gatilhos = s.gatilhos; estado.tentativas = s.tentativas; }
+
+/* Decisão de fluxo após cada resposta */
+function aposResposta(){
+  if(idx === POS_TRANSF){ mostrar('screen-transf'); return; }
+  if(idx === POS_DEPOI) { mostrar('screen-depoi');  return; }
+  renderPergunta(false);
+}
+
+backBtn.addEventListener('click', () => {
+  if(!historico.length) return;
+  const h = historico.pop();
+  restaurar(h.snapshot); idx = h.idx;
+  if(h.tela === 'screen-q') renderPergunta(false); else mostrar(h.tela);
+});
+
+$('btn-start').addEventListener('click', () => {
+  historico.push({tela:'screen-intro', idx, snapshot:snap()});
+  mostrar('screen-name');
+});
+
+$('btn-name-continue').addEventListener('click', () => {
+  const nome = $('name-input').value.trim() || 'você';
+  estado.nome = nome;
+  sessionStorage.setItem('destrava_name', nome);
+  historico.push({tela:'screen-name', idx, snapshot:snap()});
+  renderPergunta();
+});
+$('name-input').addEventListener('keydown', e => { if(e.key === 'Enter') $('btn-name-continue').click(); });
+
+$('btn-transf').addEventListener('click', () => {
+  historico.push({tela:'screen-transf', idx, snapshot:snap()});
+  renderPergunta(false);
+});
+
+$('btn-depoi').addEventListener('click', () => {
+  historico.push({tela:'screen-depoi', idx, snapshot:snap()});
+  renderPergunta(false);
+});
+
+function renderPergunta(empilhar){
+  const p = M.proximaPergunta(idx);
+  if(!p){ iniciarDiagnostico(); return; }
+
+  const titulo = typeof p.titulo === 'function' ? p.titulo(estado.nome) : p.titulo;
+  $('q-title').textContent = titulo;
+  const hint = $('q-hint');
+  if(p.hint){ hint.textContent = p.hint; hint.style.display = ''; } else hint.style.display = 'none';
+
+  const cont = $('q-options');
+  cont.innerHTML = '';
+  cont.className = 'options' + (p.tipo === 'multi' ? ' opts-multi' : '');
+  const btnMulti = $('btn-multi');
+  btnMulti.style.display = p.tipo === 'multi' ? '' : 'none';
+  btnMulti.disabled = true;
+  btnMulti.textContent = 'Continuar →';
+
+  p.opcoes.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    if(p.tipo === 'multi'){
+      b.innerHTML = '<span class="opt-check"></span><span>' + o.txt + '</span>';
+      b.dataset.val = o.val || o.txt;
+      b.dataset.txt = o.txt;
+      b.addEventListener('click', () => {
+        b.classList.toggle('selected');
+        btnMulti.disabled = cont.querySelectorAll('.opt.selected').length === 0;
+      });
+    } else {
+      const ic = o.emoji
+        ? '<span class="opt-emoji">' + o.emoji + '</span>'
+        : '<span class="opt-letter">' + 'ABCDEFGH'[i] + '</span>';
+      b.innerHTML = ic + '<span>' + o.txt + '</span>';
+      b.addEventListener('click', () => {
+        cont.querySelectorAll('.opt').forEach(s => s.classList.remove('selected'));
+        b.classList.add('selected');
+        setTimeout(() => avancar(p, o), 220);
+      });
+    }
+    cont.appendChild(b);
+  });
+
+  /* Para perguntas multi: avança para a próxima pergunta (ou tela emocional),
+     NÃO vai direto ao diagnóstico. */
+  btnMulti.onclick = () => {
+    const sel = [...cont.querySelectorAll('.opt.selected')].map(el => ({
+      val: el.dataset.val,
+      txt: el.dataset.txt
+    }));
+    historico.push({tela:'screen-q', idx, snapshot:snap()});
+    M.pontuarMulti(estado, p, sel);
+    idx++;
+    aposResposta();
+  };
+
+  if(empilhar !== false && telaAtual === 'screen-q'){
+    historico.push({tela:'screen-q', idx, snapshot:snap()});
+  }
+  mostrar('screen-q');
+}
+
+function avancar(pergunta, opcao){
+  historico.push({tela:'screen-q', idx, snapshot:snap()});
+  M.pontuar(estado, pergunta, opcao);
+  idx++;
+  aposResposta();
+}
+
+function iniciarDiagnostico(){
+  const cur = $(telaAtual); if(cur) cur.classList.remove('active');
+  const d = $('screen-diag'); d.classList.add('active');
+  telaAtual = 'screen-diag'; atualizarBarra(); atualizarVoltar(); window.scrollTo(0,0);
+
+  const n = estado.nome;
+  if(n && n !== 'você') $('diag-greeting').textContent = 'Obrigada, ' + n + '. Analisando suas respostas...';
+  d.querySelectorAll('.diag-item').forEach(it => {
+    setTimeout(() => it.classList.add('done'), parseInt(it.dataset.delay) || 0);
+  });
+  setTimeout(() => { d.classList.remove('active'); renderRelatorio(); }, 5200);
+}
+
+function renderRelatorio(){
+  const R = M.gerarRelatorio(estado);
+  const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  const nome = R.nome && R.nome !== 'você' ? R.nome + ',' : '';
+
+  let h = '';
+
+  h += '<div style="display:flex;flex-direction:column"><span class="rep-badge">🔍 Diagnóstico personalizado</span></div>';
+  h += '<p class="rep-eyebrow">' + (nome ? esc(nome) + ' o' : 'O') + ' que está bloqueando seu metabolismo é a</p>';
+  h += '<h1 class="rep-titulo">Trava Insulínica</h1>';
+  h += '<p class="rep-resumo">A ordem em que você come, não o que você come, está mantendo sua insulina cronicamente elevada. E insulina elevada bloqueia a liberação de gordura nas células adiposas, independentemente do quanto você se esforça.</p>';
+
+  /* medidor */
+  h += '<div class="gauge">'
+     +   '<div class="gauge-top"><span class="gauge-lab">Nível de ativação</span>'
+     +   '<span class="gauge-val" style="color:' + R.nivel.cor + '">' + R.nivel.rot + '</span></div>'
+     +   '<div class="gauge-track"><div class="gauge-fill" id="gauge-fill" style="background:' + R.nivel.cor + '"></div></div>'
+     +   '<p class="gauge-txt">' + esc(R.nivel.txt) + '</p>'
+     + '</div>';
+
+  /* espelho */
+  if(R.espelho.length){
+    h += '<div class="rep-sec"><p class="rep-sec-t">O que você me contou</p><div class="mirror">';
+    R.espelho.forEach(e => {
+      h += '<div class="mirror-item"><p class="mirror-q">' + esc(e.rot) + '</p><p class="mirror-a">' + esc(e.val) + '</p></div>';
+    });
+    h += '</div></div>';
+  }
+
+  /* gatilhos */
+  if(R.gatilhos.length){
+    h += '<div class="rep-sec"><p class="rep-sec-t">Gatilhos insulínicos identificados no seu dia</p>';
+    h += '<div class="gatilho-list">';
+    R.gatilhos.forEach(g => {
+      h += '<div class="gatilho-item"><span>' + esc(g) + ' — entra sem barreira, dispara insulina</span></div>';
+    });
+    h += '</div>';
+    h += '<p style="font-size:13px;color:var(--texto-2);margin-top:12px;line-height:1.55">Esses alimentos são nutritivos. O problema não é eles: é que chegam sem fibra ou proteína na frente. Sem barreira, a glicose entra rápido, a insulina dispara, e a trava se fecha.</p>';
+    h += '</div>';
+  }
+
+  /* verdade central */
+  h += '<div class="truth"><p class="truth-t">O que quase ninguém te contou</p><p>Pesquisadores da Weill Cornell Medical College descobriram que comer exatamente os mesmos alimentos, no mesmo prato, com as mesmas calorias, mas em <strong style="color:#f5c98a">ordem diferente</strong>, reduz o pico de insulina em 48%. A sequência muda o resultado. O alimento, não.</p></div>';
+
+  /* por que falhou */
+  if(R.falhas.length){
+    h += '<div class="rep-sec"><p class="rep-sec-t">Por que o que você tentou não funcionou</p>';
+    R.falhas.forEach(f => {
+      h += '<div class="falhou"><strong>' + esc(f.t) + '</strong><p>' + esc(f.p) + '</p></div>';
+    });
+    h += '</div>';
+  }
+
+  /* prova social */
+  h += '<div class="rep-sec rep-social-proof">';
+  h += '<p class="rep-sec-t">Mulheres com o mesmo diagnóstico que o seu</p>';
+  h += '<div class="rep-social-row">';
+  h += '<span class="rep-social-pill">−5,1kg</span>';
+  h += '<span class="rep-social-pill">−6,4kg</span>';
+  h += '<span class="rep-social-pill">−4,7kg</span>';
+  h += '<span class="rep-social-pill">−6,2kg</span>';
+  h += '<span class="rep-social-pill">−3,9kg</span>';
+  h += '</div>';
+  h += '<p class="rep-social-depo">"Em 14 dias eliminei 5,1kg e não cortei nada que eu gostava. Só mudei a ordem." · "Achei que era hormônio, mas era a sequência do que eu comia."</p>';
+  h += '</div>';
+
+  /* ══ CONVERSÃO ══ */
+  h += '<div class="conv-block">';
+  h += '<div class="conv-divisor"></div>';
+  h += '<p class="conv-pretitulo">O próximo passo</p>';
+  h += '<h2 class="conv-h2">Você identificou a trava. Agora existe uma sequência para desativá-la em 14 dias.</h2>';
+  h += '<p class="conv-desc">O Destrava 14 foi construído para esse momento: agora que você sabe o que estava acontecendo, ele te dá a sequência exata, refeição por refeição, para destravar o metabolismo em 14 dias. Sem cortar nenhum alimento.</p>';
+
+  h += '<div class="conv-items">';
+  h += '<div class="conv-item"><span class="conv-check">✓</span><span>A sequência exata para cada refeição do dia: manhã, almoço e jantar</span></div>';
+  h += '<div class="conv-item"><span class="conv-check">✓</span><span>A Janela Pós-Movimento: o único momento em que açaí, pão e fruta não ativam a trava</span></div>';
+  h += '<div class="conv-item"><span class="conv-check">✓</span><span>O cheat sheet para colar na geladeira: a sequência em 3 linhas</span></div>';
+  h += '<div class="conv-item"><span class="conv-check">✓</span><span>O calendário de 14 dias para marcar e acompanhar a trava se desfazendo</span></div>';
+  h += '</div>';
+
+  h += '<div class="conv-price-block">';
+  h += '<p class="conv-price-label">Acesso completo por apenas</p>';
+  h += '<p class="conv-price-val">R$&nbsp;29,90</p>';
+  h += '<p class="conv-price-note">pagamento único · acesso imediato</p>';
+  h += '</div>';
+
+  h += '<a href="https://pay.kiwify.com.br/cTiIk2g" class="btn-comprar">';
+  h += '🔓 GARANTIR MEU DESTRAVA 14 →';
+  h += '</a>';
+
+  h += '<div class="conv-trust">';
+  h += '<span class="trust-badge">🔒 Pagamento seguro</span>';
+  h += '<span class="trust-badge">✅ Garantia de 7 dias</span>';
+  h += '</div>';
+
+  h += '<p class="conv-garantia">Se em 7 dias você não sentir que faz sentido pro seu caso, devolvo 100% do valor, sem precisar explicar nada.</p>';
+  h += '</div>';
+
+  $('report-body').innerHTML = h;
+  const rep = $('screen-report');
+  rep.classList.add('active');
+  telaAtual = 'screen-report';
+  atualizarBarra(); atualizarVoltar(); window.scrollTo(0,0);
+
+  setTimeout(() => {
+    const g = document.getElementById('gauge-fill');
+    if(g) g.style.width = R.nivel.idx + '%';
+  }, 250);
+
+  try{
+    sessionStorage.setItem('destrava_nivel', R.nivel.rot);
+    sessionStorage.setItem('destrava_idx', R.nivel.idx);
+  }catch(e){}
+}
+
+atualizarBarra(); atualizarVoltar();
+})();
+
+/* ── Carrossel de depoimentos ────────────────────────────────── */
+(function(){
+  const track  = document.getElementById('carousel-track');
+  const dots   = document.querySelectorAll('.carousel-dot');
+  if(!track) return;
+
+  let current  = 0;
+  const total  = dots.length;
+  let timer    = null;
+  let paused   = false;
+
+  function goTo(n){
+    current = (n + total) % total;
+    track.style.transform = 'translateX(-' + (current * 100) + '%)';
+    dots.forEach((d, i) => d.classList.toggle('active', i === current));
+  }
+
+  function next(){ goTo(current + 1); }
+
+  function startAuto(){
+    clearInterval(timer);
+    timer = setInterval(next, 3000);
+  }
+
+  function pause(){
+    paused = true;
+    clearInterval(timer);
+  }
+
+  function resume(){
+    if(!paused) return;
+    paused = false;
+    startAuto();
+  }
+
+  /* dots */
+  dots.forEach(d => {
+    d.addEventListener('click', () => {
+      pause();
+      goTo(parseInt(d.dataset.idx));
+    });
+  });
+
+  /* touch / drag */
+  let startX = 0, dragging = false;
+  track.addEventListener('pointerdown', e => {
+    startX   = e.clientX;
+    dragging = true;
+    pause();
+    track.setPointerCapture(e.pointerId);
+  });
+  track.addEventListener('pointermove', e => {
+    if(!dragging) return;
+    const dx = e.clientX - startX;
+    const base = current * 100;
+    track.style.transition = 'none';
+    track.style.transform  = 'translateX(calc(-' + base + '% + ' + dx + 'px))';
+  });
+  track.addEventListener('pointerup', e => {
+    if(!dragging) return;
+    dragging = false;
+    track.style.transition = '';
+    const dx = e.clientX - startX;
+    if(dx < -40)       goTo(current + 1);
+    else if(dx > 40)   goTo(current - 1);
+    else               goTo(current);
+    /* retoma auto após 6s de inatividade */
+    clearTimeout(track._resumeTimer);
+    track._resumeTimer = setTimeout(() => { paused = false; startAuto(); }, 6000);
+  });
+
+  /* cada slide fica 35px mais alto; imagem exibida completa sem corte */
+  function ajustarAlturas(){
+    const renderW = track.parentElement.offsetWidth;
+    document.querySelectorAll('.carousel-slide').forEach(slide => {
+      const img = slide.querySelector('img');
+      if(!img) return;
+      const aplicar = () => {
+        if(!img.naturalHeight) return;
+        const altNatural = Math.round(renderW * img.naturalHeight / img.naturalWidth);
+        slide.style.minHeight = (altNatural + 35) + 'px';
+        img.style.width = '100%';
+        img.style.height = 'auto';
+        img.style.display = 'block';
+      };
+      if(img.complete && img.naturalHeight > 0) aplicar();
+      else img.addEventListener('load', aplicar);
+    });
+  }
+  ajustarAlturas();
+
+  startAuto();
+})();
+</script>
+</body>
+</html>
